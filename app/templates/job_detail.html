@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — Job Finder{% endblock %}
+{% block content %}
+  <p><a class="job-link" href="/">&larr; back to list</a></p>
+  <div class="job-detail">
+    <h2>{{ job.title }}</h2>
+    <div class="meta">{{ job.company_name }}
+      {% if job.location_city %}&middot; {{ job.location_city }}, {{ job.location_region }}{% endif %}
+    </div>
+    <div>
+      {% if job.matched %}<span class="badge matched">matched</span>{% endif %}
+      <span class="badge">{{ job.source }}</span>
+      {% if job.employment_type %}<span class="badge">{{ job.employment_type }}</span>{% endif %}
+      {% if job.work_mode %}<span class="badge">{{ job.work_mode }}</span>{% endif %}
+      {% if job.via_source %}<span class="badge">via {{ job.via_source }}</span>{% endif %}
+    </div>
+
+    <div class="label">Experience required</div>
+    <div>
+      {% if job.min_experience_years is not none %}
+        {{ job.min_experience_years }}–{{ job.max_experience_years }} years ({{ job.experience_source }})
+      {% else %}
+        Not specified
+      {% endif %}
+    </div>
+
+    {% if job.skill_labels %}
+      <div class="label">Skills</div>
+      <div>
+        {% for skill in job.skill_labels %}<span class="badge">{{ skill }}</span>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="label">Posted</div>
+    <div>{{ job.date_posted.strftime('%Y-%m-%d') if job.date_posted else '—' }}</div>
+
+    <div class="label">Apply</div>
+    <div>
+      {% if job.apply_links %}
+        {% for link in job.apply_links %}
+          <div><a class="job-link" href="{{ link.link }}" target="_blank" rel="noopener">Apply via {{ link.title }}</a></div>
+        {% endfor %}
+      {% else %}
+        No direct apply link found —
+      {% endif %}
+      <a class="job-link" href="{{ job.url }}" target="_blank" rel="noopener">view on jobsinblr.in</a>
+      {% if job.career_site_url %}
+        &middot; <a class="job-link" href="{{ job.career_site_url }}" target="_blank" rel="noopener">{{ job.company_name }} career site</a>
+      {% endif %}
+    </div>
+
+    <div class="label">Description</div>
+    <div class="desc">{{ job.description_html | safe }}</div>
+  </div>
+{% endblock %}

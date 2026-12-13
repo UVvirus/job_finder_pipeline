@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Jobs — Job Finder{% endblock %}
+{% block content %}
+  <h2>Scraped jobs ({{ total }})</h2>
+  <p>
+    {% if matched_only %}
+      <a class="job-link" href="/">show all jobs</a>
+    {% else %}
+      <a class="job-link" href="/?matched=1">show matched only</a>
+    {% endif %}
+  </p>
+
+  {% if not jobs %}
+    <div class="empty">No jobs scraped yet.</div>
+  {% endif %}
+
+  {% for job in jobs %}
+    <div class="job-card">
+      <h3><a class="job-link" href="/jobs/{{ job.id }}">{{ job.title }}</a></h3>
+      <div class="meta">
+        {{ job.company_name }}
+        {% if job.location_city %}&middot; {{ job.location_city }}{% endif %}
+        {% if job.work_mode %}&middot; {{ job.work_mode }}{% endif %}
+        {% if job.min_experience_years is not none %}&middot; {{ job.min_experience_years }}-{{ job.max_experience_years }} yrs exp ({{ job.experience_source }}){% endif %}
+        {% if job.date_posted %}&middot; posted {{ job.date_posted.strftime('%Y-%m-%d') }}{% endif %}
+      </div>
+      <div>
+        {% if job.matched %}<span class="badge matched">matched</span>{% endif %}
+        <span class="badge">{{ job.source }}</span>
+        {% if job.apply_links %}<span class="badge">apply link found</span>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="pager">
+    {% if page > 1 %}<a href="/?page={{ page - 1 }}{% if matched_only %}&matched=1{% endif %}">&larr; previous</a>{% else %}<span></span>{% endif %}
+    {% if has_next %}<a href="/?page={{ page + 1 }}{% if matched_only %}&matched=1{% endif %}">next &rarr;</a>{% endif %}
+  </div>
+{% endblock %}

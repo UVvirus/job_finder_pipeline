@@ -1,0 +1,15 @@
+fastapi
+jinja2
+python-multipart
+httpx
+beautifulsoup4
+sqlalchemy
+alembic
+psycopg[binary]
+pydantic-settings
+resend
+anthropic
+python-docx
+pypdf
+rapidfuzz
+uvicorn
