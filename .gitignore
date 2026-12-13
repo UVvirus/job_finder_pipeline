@@ -4,3 +4,4 @@ __pycache__/
 *.db
 .env
 .claude/
+scripts/seed_resume_profile.py
