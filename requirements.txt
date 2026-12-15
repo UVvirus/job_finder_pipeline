@@ -12,4 +12,5 @@ anthropic
 python-docx
 pypdf
 rapidfuzz
+itsdangerous
 uvicorn

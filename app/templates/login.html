@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — Job Finder</title>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif; background: #111827; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .card { background: white; border-radius: 10px; padding: 2rem; width: 320px; }
+    h1 { font-size: 1.1rem; margin: 0 0 1rem; }
+    input { width: 100%; box-sizing: border-box; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 0.75rem; }
+    button { width: 100%; padding: 0.6rem; background: #111827; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    .error { color: #b91c1c; font-size: 0.85rem; margin-bottom: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Job Finder</h1>
+    {% if error %}<div class="error">Incorrect password.</div>{% endif %}
+    <form method="post" action="/login">
+      <input type="password" name="password" placeholder="Password" autofocus required>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+</body>
+</html>
