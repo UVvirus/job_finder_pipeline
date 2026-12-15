@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.application import ApplyAttempt
 from app.models.job import Job
 from app.models.resume_profile import ResumeProfile
-from app.notify.resend_client import send_job_match_email
+from app.notify.resend_client import send_digest_email
 from app.tailoring.engine import tailor_resume
 from app.tailoring.render import render_docx
 
@@ -13,7 +13,10 @@ logger = logging.getLogger(__name__)
 
 
 def notify_new_matches(db: Session, job_ids: list[int]) -> dict:
-    """Tailor a resume + email a notification for matched jobs not yet notified."""
+    """Tailor resumes for matched jobs not yet notified, then send ONE digest
+    email covering all of them (instead of one email per job) — keeps us well
+    under Resend's free-tier 100/day cap regardless of batch size.
+    """
     profile = db.query(ResumeProfile).first()
     if profile is None:
         logger.warning("No ResumeProfile configured — skipping tailoring/notification")
@@ -25,7 +28,7 @@ def notify_new_matches(db: Session, job_ids: list[int]) -> dict:
     }
 
     attempted = 0
-    sent = 0
+    items = []  # (job, tailored, docx_bytes)
 
     for job_id in job_ids:
         if job_id in already_notified_ids:
@@ -45,18 +48,22 @@ def notify_new_matches(db: Session, job_ids: list[int]) -> dict:
             db.commit()
             continue
 
-        log = send_job_match_email(db, job, resume_docx=docx_bytes)
+        items.append((job, tailored, docx_bytes))
 
-        db.add(
-            ApplyAttempt(
-                job_id=job_id,
-                tier="tier_a_notified",
-                tailored_resume_summary=tailored.model_dump(),
-                status="notified" if log.status == "sent" else "failed",
+    sent = 0
+    if items:
+        result = send_digest_email(db, [(job, docx) for job, _, docx in items])
+        for job, tailored, _ in items:
+            db.add(
+                ApplyAttempt(
+                    job_id=job.id,
+                    tier="tier_a_notified",
+                    tailored_resume_summary=tailored.model_dump(),
+                    status="notified" if result["status"] == "sent" else "failed",
+                )
             )
-        )
         db.commit()
-        if log.status == "sent":
-            sent += 1
+        if result["status"] == "sent":
+            sent = len(items)
 
-    return {"attempted": attempted, "sent": sent, "skipped_no_profile": False}
+    return {"attempted": attempted, "sent": sent, "digest_jobs": len(items), "skipped_no_profile": False}

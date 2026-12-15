@@ -1,16 +1,47 @@
 import io
 
 from docx import Document
-from docx.shared import Pt
+from docx.shared import Inches, Pt
 
 from app.tailoring.schema import TailoredResumeData
 
 
+def _tighten_layout(doc: Document) -> None:
+    """Reclaim vertical space python-docx's defaults waste — smaller margins,
+    compact heading spacing — so trimmed content actually fits on 1-2 pages
+    instead of being padded out by whitespace.
+    """
+    section = doc.sections[0]
+    section.top_margin = Inches(0.5)
+    section.bottom_margin = Inches(0.5)
+    section.left_margin = Inches(0.7)
+    section.right_margin = Inches(0.7)
+
+    normal = doc.styles["Normal"]
+    normal.font.size = Pt(10.5)
+    normal.paragraph_format.space_before = Pt(0)
+    normal.paragraph_format.space_after = Pt(4)
+    normal.paragraph_format.line_spacing = 1.0
+
+    title = doc.styles["Title"]
+    title.font.size = Pt(16)
+    title.paragraph_format.space_before = Pt(0)
+    title.paragraph_format.space_after = Pt(2)
+
+    heading1 = doc.styles["Heading 1"]
+    heading1.font.size = Pt(11)
+    heading1.paragraph_format.space_before = Pt(8)
+    heading1.paragraph_format.space_after = Pt(2)
+
+    bullet = doc.styles["List Bullet"]
+    bullet.font.size = Pt(10.5)
+    bullet.paragraph_format.space_before = Pt(0)
+    bullet.paragraph_format.space_after = Pt(1)
+
+
 def render_docx(data: TailoredResumeData) -> bytes:
     doc = Document()
-
-    style = doc.styles["Normal"]
-    style.font.size = Pt(10.5)
+    _tighten_layout(doc)
 
     doc.add_heading(data.contact.name, level=0)
 
