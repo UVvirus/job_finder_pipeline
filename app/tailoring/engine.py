@@ -34,7 +34,12 @@ def tailor_resume(job: Job, profile: ResumeProfile) -> TailoredResumeData:
 
     tool = {
         "name": "save_tailored_resume",
-        "description": "Save the tailored resume content for this job.",
+        "description": (
+            "Save the tailored resume content for this job. Pass summary, skills, "
+            "experience, education, accomplishments, contact, and change_log as "
+            "top-level fields of this tool call's input directly — do not nest "
+            "them under a wrapper key."
+        ),
         "input_schema": TailoredResumeData.model_json_schema(),
     }
 
@@ -49,6 +54,14 @@ def tailor_resume(job: Job, profile: ResumeProfile) -> TailoredResumeData:
 
     for block in message.content:
         if block.type == "tool_use" and block.name == "save_tailored_resume":
-            return TailoredResumeData.model_validate(block.input)
+            payload = block.input
+            if "summary" not in payload and len(payload) == 1:
+                # Model occasionally wraps the payload under a single key
+                # (e.g. {"resume_data": {...}}) instead of matching the schema
+                # at the top level. Unwrap if the nested value looks right.
+                nested = next(iter(payload.values()))
+                if isinstance(nested, dict) and "summary" in nested:
+                    payload = nested
+            return TailoredResumeData.model_validate(payload)
 
     raise RuntimeError("Claude did not return a save_tailored_resume tool call")
