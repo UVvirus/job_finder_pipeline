@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./job_finder.db"
     resend_api_key: str = ""
     resend_from_email: str = "Job Finder <onboarding@resend.dev>"
-    notify_to_email: str = "yuvasyuvarajan@gmail.com"
+    notify_to_email: str = "heyyuvarajan@gmail.com"
     anthropic_api_key: str = ""
     cron_secret: str = ""
     app_shared_secret: str = ""
